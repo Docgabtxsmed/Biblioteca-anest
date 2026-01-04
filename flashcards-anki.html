@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Anki - Transplante Hepático</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #282d54 0%, #3059ef 50%, #48638b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(247, 247, 247, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            margin-bottom: 30px;
+            border-radius: 12px;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3059ef 0%, #36c8e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-link {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #555;
+            font-weight: 500;
+            text-decoration: none;
+            background: #e8e8e8;
+        }
+
+        .back-link:hover {
+            background: #3059ef;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-text {
+            font-size: 1.1em;
+            color: #282d54;
+            font-weight: 600;
+        }
+
+        .cards-count {
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3059ef, #36c8e0);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Flashcard Container */
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .card-front {
+            background: white;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #3059ef 0%, #36c8e0 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .card-content {
+            font-size: 1.3em;
+            line-height: 1.6;
+            color: #282d54;
+        }
+
+        .card-back .card-content {
+            color: white;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9em;
+            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons Container */
+        .buttons-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-again {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-again:hover {
+            background: #fecaca;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-hard {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .btn-hard:hover {
+            background: #fde68a;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-good {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .btn-good:hover {
+            background: #a7f3d0;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-easy {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .btn-easy:hover {
+            background: #bfdbfe;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-time {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #e2e8f0;
+            color: #282d54;
+        }
+
+        .action-btn:hover {
+            background: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #3059ef 0%, #36c8e0 100%);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(48, 89, 239, 0.4);
+        }
+
+        /* Stats */
+        .stats-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-again .stat-value { color: #dc2626; }
+        .stat-hard .stat-value { color: #f59e0b; }
+        .stat-good .stat-value { color: #059669; }
+        .stat-easy .stat-value { color: #2563eb; }
+
+        /* Completion Screen */
+        .completion-screen {
+            display: none;
+            text-align: center;
+            background: white;
+            border-radius: 16px;
+            padding: 60px 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .completion-screen.active {
+            display: block;
+        }
+
+        .completion-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .completion-title {
+            font-size: 2em;
+            font-weight: 700;
+            color: #282d54;
+            margin-bottom: 10px;
+        }
+
+        .completion-message {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .flashcard {
+                height: 350px;
+            }
+
+            .card-content {
+                font-size: 1.1em;
+            }
+
+            .difficulty-buttons {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">🎴 Flashcards Anki</div>
+            <a href="transplante-hepatico.html" class="back-link">← Voltar</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-info">
+                <span class="progress-text">Progresso da Sessão</span>
+                <span class="cards-count"><span id="current-card">0</span> / <span id="total-cards">0</span></span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard -->
+        <div class="flashcard-container" id="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="card-face card-front">
+                    <span class="card-label">PERGUNTA</span>
+                    <div class="card-content" id="card-front-content">
+                        Carregando...
+                    </div>
+                    <span class="flip-hint">🔄 Clique para ver a resposta</span>
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-label">RESPOSTA</span>
+                    <div class="card-content" id="card-back-content">
+                        Resposta aqui
+                    </div>
+                    <span class="flip-hint">🔄 Clique para ver a pergunta</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="buttons-container" id="buttons-container">
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn btn-again" onclick="answerCard('again')">
+                    <span>Repetir</span>
+                    <span class="btn-time">&lt; 1 min</span>
+                </button>
+                <button class="difficulty-btn btn-hard" onclick="answerCard('hard')">
+                    <span>Difícil</span>
+                    <span class="btn-time">&lt; 6 min</span>
+                </button>
+                <button class="difficulty-btn btn-good" onclick="answerCard('good')">
+                    <span>Bom</span>
+                    <span class="btn-time">&lt; 10 min</span>
+                </button>
+                <button class="difficulty-btn btn-easy" onclick="answerCard('easy')">
+                    <span>Fácil</span>
+                    <span class="btn-time">4 dias</span>
+                </button>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="shuffleCards()">🔀 Embaralhar</button>
+                <button class="action-btn primary" onclick="nextCard()">Próximo Card →</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-container">
+            <div class="stats-grid">
+                <div class="stat-item stat-again">
+                    <div class="stat-value" id="stat-again">0</div>
+                    <div class="stat-label">Repetir</div>
+                </div>
+                <div class="stat-item stat-hard">
+                    <div class="stat-value" id="stat-hard">0</div>
+                    <div class="stat-label">Difícil</div>
+                </div>
+                <div class="stat-item stat-good">
+                    <div class="stat-value" id="stat-good">0</div>
+                    <div class="stat-label">Bom</div>
+                </div>
+                <div class="stat-item stat-easy">
+                    <div class="stat-value" id="stat-easy">0</div>
+                    <div class="stat-label">Fácil</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div class="completion-screen" id="completion-screen">
+            <div class="completion-icon">🎉</div>
+            <h2 class="completion-title">Parabéns!</h2>
+            <p class="completion-message">Você completou todos os flashcards desta sessão!</p>
+            <button class="action-btn primary" onclick="restartSession()">🔄 Recomeçar Sessão</button>
+        </div>
+    </div>
+
+    <script>
+        // Database de Flashcards
+        const flashcardsData = [
+            {
+                front: "O que caracteriza a circulação hiperdinâmica no paciente cirrótico?",
+                back: "Baixa resistência vascular periférica + Índice cardíaco aumentado. Causada por vasodilatação esplâncnica e formação de shunts portossistêmicos."
+            },
+            {
+                front: "Quais são os principais vasodilatadores envolvidos na baixa RVS da cirrose?",
+                back: "1) Óxido nítrico (principal)\n2) Peptídeo relacionado ao gene da calcitonina\n3) Substância P"
+            },
+            {
+                front: "O que é cardiomiopatia cirrótica?",
+                back: "Disfunção cardíaca intrínseca caracterizada por: resposta contrátil embotada ao estresse, disfunção diastólica e baixo débito sob estresse - apesar do alto débito em repouso."
+            },
+            {
+                front: "Qual a teoria mais aceita para explicar a Síndrome Hepatorrenal?",
+                back: "Teoria da Vasodilatação Periférica: vasodilatação extrema → ↓ volume arterial efetivo → ativação de sistemas vasoconstritores → vasoconstrição renal desproporcional → hipoperfusão glomerular."
+            },
+            {
+                front: "Qual é o tratamento definitivo da Síndrome Hepatorrenal?",
+                back: "Transplante de fígado. Medidas temporizadoras: vasoconstritores esplâncnicos (vasopressina/terlipressina) + expansores de plasma (albumina)."
+            },
+            {
+                front: "Diferencie HPOP de SHP em termos de fisiopatologia.",
+                back: "HPOP: VASOCONSTRIÇÃO e remodelamento vascular pulmonar\nSHP: VASODILATAÇÃO intrapulmonar com shunt funcional"
+            },
+            {
+                front: "Quais são os sinais clínicos clássicos da Síndrome Hepatopulmonar?",
+                back: "- Baqueteamento digital\n- Angiomas aracneiformes\n- Hipoxemia arterial\n- ORTODEÓXIA (↓ saturação ao ficar em pé)\n- PLATIPNEIA (↑ dispneia ao ficar em pé)"
+            },
+            {
+                front: "Qual exame confirma definitivamente a HPOP?",
+                back: "Cateterismo de artéria pulmonar. O ecocardiograma com Doppler é apenas triagem (pode superestimar a pressão)."
+            },
+            {
+                front: "Qual é a principal complicação da Falência Hepática Aguda?",
+                back: "Edema cerebral agudo com hipertensão intracraniana (PIC elevada) - complicação de altíssima mortalidade que pode levar à herniação cerebral."
+            },
+            {
+                front: "O que é hemostasia reequilibrada no paciente cirrótico?",
+                back: "Novo ponto de equilíbrio hemostático com redução SIMULTÂNEA de fatores pró-coagulantes E anticoagulantes. Equilíbrio frágil que predispõe tanto a sangramento quanto a trombose."
+            },
+            {
+                front: "Por que o INR é inadequado para prever risco de sangramento no cirrótico?",
+                back: "O INR mede apenas deficiência de fatores pró-coagulantes, ignorando completamente o estado dos anticoagulantes endógenos (que também estão reduzidos)."
+            },
+            {
+                front: "Qual é o padrão-ouro para avaliar hemostasia no transplante hepático?",
+                back: "Testes viscoelásticos (ROTEM/TEG) - análise funcional e global em tempo real, permitindo terapia transfusional guiada por metas."
+            },
+            {
+                front: "Qual o nível-alvo de fibrinogênio durante o transplante hepático?",
+                back: "> 150 mg/dL - a hipofibrinogenemia é um dos defeitos hemostáticos mais críticos e precoces, sendo preditor independente de sangramento."
+            },
+            {
+                front: "Por que evitar transfusão profilática de plaquetas no transplante hepático?",
+                back: "Transfusão de plaquetas no intraoperatório está associada a MENOR sobrevida do enxerto (pode descompensar o equilíbrio hemostático para trombose microvascular)."
+            },
+            {
+                front: "O que compõe o escore MELD-Na?",
+                back: "- Bilirrubina total\n- INR\n- Creatinina sérica\n- Sódio sérico (Na+)\n\nPrediz mortalidade em 3 meses na lista de espera."
+            },
+            {
+                front: "Por que preferir acesso arterial femoral no transplante hepático?",
+                back: "A intensa vasodilatação esplâncnica pode criar um gradiente significativo entre pressão aórtica central e radial, levando a subestimação perigosa da perfusão real."
+            },
+            {
+                front: "Por que o ETE é considerado indispensável no transplante hepático?",
+                back: "Avaliação dinâmica da função ventricular (especialmente VD), volemia, enchimento cardíaco + diagnóstico imediato de complicações graves (ex: tromboembolismo intracardíaco)."
+            },
+            {
+                front: "Qual a técnica de indução de escolha no transplante hepático e por quê?",
+                back: "Indução em Sequência Rápida (ISR) devido a:\n- Gastroparesia (retardo do esvaziamento)\n- Ascite (↑ pressão intragástrica)\n→ Alto risco de aspiração"
+            },
+            {
+                front: "Qual bloqueador neuromuscular preferir na ISR do transplante hepático?",
+                back: "Rocurônio 1 mg/kg (evitar succinilcolina em hipercalemia/disfunção renal). Para manutenção: Cisatracúrio (eliminação de Hofmann - independente de órgãos)."
+            },
+            {
+                front: "Quando evitar anestésicos voláteis no transplante hepático?",
+                back: "Em pacientes com Falência Hepática Aguda (FHA) + edema cerebral. Os voláteis causam vasodilatação cerebral que pode exacerbar a hipertensão intracraniana."
+            },
+            {
+                front: "Quais são os objetivos do manejo na fase pré-anepática?",
+                back: "1) Manejo hemostático (protocolo transfusão maciça)\n2) Otimização metabólica (eletrólitos, ácido-base)\n3) Proteção renal (débito cardíaco e volume adequados)"
+            },
+            {
+                front: "Qual técnica cirúrgica oferece melhor estabilidade hemodinâmica na fase anepática?",
+                back: "Técnica 'Piggyback' - preserva a VCI do receptor (clampeamento parcial) → melhor estabilidade hemodinâmica, diminui/elimina necessidade de bypass venovenoso."
+            },
+            {
+                front: "Por que a hipocalcemia ionizada é tão perigosa na fase anepática?",
+                back: "Compromete DUPLA função:\n1) Contratilidade miocárdica (↑ instabilidade hemodinâmica)\n2) Cascata de coagulação (↑ coagulopatia)\n→ Reposição contínua de cálcio é MANDATÓRIA"
+            },
+            {
+                front: "O que é a Síndrome Pós-Reperfusão (SPR)?",
+                back: "Principal causa de colapso hemodinâmico no TxH: hipotensão severa + bradicardia + arritmias + disfunção VD após reperfusão. Causada pela liberação de solução FRIA, HIPERCALÊMICA e ÁCIDA."
+            },
+            {
+                front: "Qual a tríade terapêutica para hipercalemia de reperfusão?",
+                back: "1) Cloreto de cálcio (estabiliza membrana miocárdica)\n2) Bicarbonato de sódio (antagonismo celular + trata acidose)\n3) Insulina + Glicose (influxo celular de K+)"
+            },
+            {
+                front: "Quais são os sinais precoces de função do enxerto hepático?",
+                back: "1) ↓ necessidade de Ca++ (metaboliza citrato)\n2) Melhora da acidose (metaboliza lactato)\n3) ↑ débito urinário\n4) ↑ temperatura corporal\n5) Produção de BILE"
+            },
+            {
+                front: "Quais as metas para terapia transfusional guiada no transplante hepático?",
+                back: "- PFC: INR < 2.0 (sangramento ativo)\n- Fibrinogênio: > 150 mg/dL\n- Plaquetas: > 50.000/mm³ (sangramento microvascular)\n- Antifibrinolíticos: apenas se hiperfibrinólise documentada"
+            },
+            {
+                front: "Quando usar antifibrinolíticos no transplante hepático?",
+                back: "Apenas para tratamento de HIPERFIBRINÓLISE DOCUMENTADA (geralmente por testes viscoelásticos), condição que ocorre classicamente após reperfusão. Uso profilático NÃO é recomendado."
+            },
+            {
+                front: "Quais manifestações clínicas da neuropatia autonômica têm implicações anestésicas?",
+                back: "1) Disfunção cardiovascular (respostas atenuadas)\n2) ↓ motilidade gástrica (risco aspiração → ISR obrigatória)\n3) Maior incidência de hipotensão sob anestesia\n4) Preditor independente de mortalidade"
+            },
+            {
+                front: "Qual a principal contraindicação relativa ao transplante hepático relacionada ao pulmão?",
+                back: "HPOP grave (PAPm ≥45 mmHg refratária) - altíssimo risco de falência aguda do VD após reperfusão quando retorno venoso aumenta abruptamente."
+            }
+        ];
+
+        // Estado da aplicação
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let cards = [...flashcardsData];
+        let stats = {
+            again: 0,
+            hard: 0,
+            good: 0,
+            easy: 0
+        };
+
+        // Inicialização
+        window.onload = function() {
+            shuffleCards();
+            loadCard();
+            updateProgress();
+            updateStats();
+        };
+
+        // Embaralhar cards
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            currentCardIndex = 0;
+            loadCard();
+            updateProgress();
+        }
+
+        // Carregar card atual
+        function loadCard() {
+            if (currentCardIndex >= cards.length) {
+                showCompletionScreen();
+                return;
+            }
+
+            const card = cards[currentCardIndex];
+            document.getElementById('card-front-content').innerText = card.front;
+            document.getElementById('card-back-content').innerText = card.back;
+            
+            // Reset flip
+            if (isFlipped) {
+                flipCard();
+            }
+        }
+
+        // Flip card
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        // Responder card
+        function answerCard(difficulty) {
+            stats[difficulty]++;
+            updateStats();
+            nextCard();
+        }
+
+        // Próximo card
+        function nextCard() {
+            currentCardIndex++;
+            loadCard();
+            updateProgress();
+        }
+
+        // Atualizar progresso
+        function updateProgress() {
+            const total = cards.length;
+            const current = Math.min(currentCardIndex + 1, total);
+            const percentage = (currentCardIndex / total) * 100;
+
+            document.getElementById('current-card').innerText = current;
+            document.getElementById('total-cards').innerText = total;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            document.getElementById('stat-again').innerText = stats.again;
+            document.getElementById('stat-hard').innerText = stats.hard;
+            document.getElementById('stat-good').innerText = stats.good;
+            document.getElementById('stat-easy').innerText = stats.easy;
+        }
+
+        // Mostrar tela de conclusão
+        function showCompletionScreen() {
+            document.getElementById('flashcard-container').style.display = 'none';
+            document.getElementById('buttons-container').style.display = 'none';
+            document.getElementById('completion-screen').classList.add('active');
+        }
+
+        // Recomeçar sessão
+        function restartSession() {
+            currentCardIndex = 0;
+            stats = { again: 0, hard: 0, good: 0, easy: 0 };
+            
+            document.getElementById('flashcard-container').style.display = 'block';
+            document.getElementById('buttons-container').style.display = 'block';
+            document.getElementById('completion-screen').classList.remove('active');
+            
+            shuffleCards();
+            updateStats();
+        }
+    </script>
+</body>
+</html>
